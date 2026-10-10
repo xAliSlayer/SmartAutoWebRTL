@@ -24,6 +24,85 @@ const CONTENT_FILES = [
 ];
 const CONTENT_CSS = ['src/content/base.css'];
 const MAIN_FILES = ['src/main-world/hook.js'];
+const HOOK_ID_PREFIX = 'pwm-hook-';
+
+/* آیا یک الگوی match پوششِ این host را می‌دهد؟ (برای پرهیز از ثبت تکراری) */
+function patternCovers(pattern, host) {
+  const m = /^\*:\/\/(\*\.)?([^/]+)\//.exec(pattern);
+  if (!m) return false;
+  return m[1] ? host === m[2] || host.endsWith('.' + m[2]) : host === m[2];
+}
+
+/** host با الگوهای ایستای manifest پوشش داده می‌شود؟ */
+function staticallyHooked(host) {
+  const h = Sites.normalizeHost(host);
+  if (!h) return false;
+  const mf = chrome.runtime.getManifest();
+  const hookEntries = (mf.content_scripts || []).filter((cs) => (cs.js || []).indexOf('src/main-world/hook.js') >= 0);
+  return hookEntries.some((cs) => (cs.matches || []).some((p) => patternCovers(p, h)));
+}
+
+function hookIdFor(host) {
+  return HOOK_ID_PREFIX + String(host).replace(/[^a-z0-9-]/g, '-');
+}
+
+/* ------------------------------------------------------- dynamic hook sync
+ * هوکِ MAIN-world فقط روی سایت‌های شناخته‌شده‌ی pierce از manifest تزریق می‌شود.
+ * برای دامنه‌های دلخواه کاربر، همین‌جا یک content script پویا ثبت می‌شود تا همان
+ * قابلیت بدون تزریقِ سراسریِ attachShadow در دسترس بماند — چیزی که challenge
+ * های anti-bot را می‌شکند. ثبت‌ها پایدارند؛ این تابع فقط وضعیت را همگرا می‌کند.
+ * ----------------------------------------------------------------------- */
+async function syncHookScripts() {
+  let registered = [];
+  try {
+    registered = await chrome.scripting.getRegisteredContentScripts();
+  } catch (e) {
+    return; // API در دسترس نیست؛ بی‌صدا رد می‌شویم
+  }
+  const mine = registered.filter((r) => r.id && r.id.indexOf(HOOK_ID_PREFIX) === 0);
+
+  const s = await Settings.load();
+  const wanted = new Map(); // id → host
+  if (s.enabled && s.adv.pierceShadow) {
+    for (const [host, ov] of Object.entries(s.sites || {})) {
+      if (!ov || ov.pierce !== true) continue;
+      const h = Sites.normalizeHost(host);
+      if (!h || !/^[a-z0-9.-]+$/.test(h)) continue; // الگوی نامعتبر
+      if (Sites.isDeniedHost(h) || staticallyHooked(h)) continue;
+      wanted.set(hookIdFor(h), h);
+    }
+  }
+
+  const stale = mine.filter((r) => !wanted.has(r.id));
+  if (stale.length) {
+    try {
+      await chrome.scripting.unregisterContentScripts({ ids: stale.map((r) => r.id) });
+    } catch (e) {}
+  }
+
+  const have = new Set(registered.filter((r) => stale.indexOf(r) === -1).map((r) => r.id));
+  for (const [id, host] of wanted) {
+    if (have.has(id)) continue;
+    /* IP با ساب‌دامنه‌ی wildcard معنا ندارد؛ الگو را همان literal می‌سازیم */
+    const matches = /^\d+\.\d+\.\d+\.\d+$/.test(host)
+      ? ['*://' + host + '/*']
+      : ['*://' + host + '/*', '*://*.' + host + '/*'];
+    try {
+      await chrome.scripting.registerContentScripts([
+        {
+          id,
+          matches,
+          js: MAIN_FILES,
+          runAt: 'document_start',
+          allFrames: true,
+          world: 'MAIN'
+        }
+      ]);
+    } catch (e) {
+      /* ثبت ناموفق (مثلاً host غیرمعتبر)؛ قاعده فقط تا اصلاح تنظیمات بی‌اثر می‌ماند */
+    }
+  }
+}
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -108,18 +187,33 @@ async function injectExistingTabs() {
   } catch (e) {
     return;
   }
+  const s = await Settings.load();
   let ok = 0;
   for (const tab of tabs) {
     if (tab.id == null) continue;
+    const host = hostOf(tab.url || '');
+    /* زیرساخت challenge هرگز تزریق نمی‌شود — همان قاعده‌ی exclude_matches */
+    if (host && Sites.isDeniedHost(host)) continue;
     const alive = await tell(tab.id, { type: 'pwm:ping' });
     if (alive && alive.ok) continue;
     try {
+      const eff = host ? Settings.effective(s, host) : null;
+      /* هوک MAIN فقط آنجا که واقعاً لازم است تزریق می‌شود؛ در بقیه‌ی سایت‌ها
+       * attachShadow دست‌نخورده می‌ماند. */
+      const wantHook = !!(
+        eff &&
+        eff.active &&
+        s.adv.pierceShadow &&
+        (eff.profile.pierce === true || (eff.siteOverride && eff.siteOverride.pierce === true))
+      );
+      if (wantHook) {
+        await chrome.scripting.executeScript({
+          target: { tabId: tab.id, allFrames: true },
+          files: MAIN_FILES,
+          world: 'MAIN'
+        });
+      }
       await chrome.scripting.insertCSS({ target: { tabId: tab.id, allFrames: true }, files: CONTENT_CSS });
-      await chrome.scripting.executeScript({
-        target: { tabId: tab.id, allFrames: true },
-        files: MAIN_FILES,
-        world: 'MAIN'
-      });
       await chrome.scripting.executeScript({
         target: { tabId: tab.id, allFrames: true },
         files: CONTENT_FILES
@@ -210,6 +304,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   const s = await Settings.load();
   await Settings.save(s); // نرمال‌سازی و مهاجرت از نسخه‌ی ۳
   await buildMenus();
+  await syncHookScripts();
   await injectExistingTabs();
   await paintActive();
   if (details.reason === 'install') {
@@ -221,6 +316,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 
 chrome.runtime.onStartup.addListener(async () => {
   await buildMenus();
+  await syncHookScripts();
   await paintActive();
 });
 
@@ -236,9 +332,12 @@ chrome.tabs.onActivated.addListener(async ({ tabId }) => {
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'local' || !changes[Settings.KEY]) return;
+  /* تنظیمات ممکن است در sync یا local نوشته شود (بسته به در دسترس بودن sync)؛
+   * بدون گوش‌دادن به هر دو، ثبت پویای hook پس از تغییر تنظیمات اجرا نمی‌شد. */
+  if ((area !== 'local' && area !== 'sync') || (!changes[Settings.KEY] && !changes[Settings.LOCAL_KEY])) return;
   paintActive();
   buildMenus();
+  syncHookScripts();
 });
 
 chrome.commands.onCommand.addListener(async (cmd) => {

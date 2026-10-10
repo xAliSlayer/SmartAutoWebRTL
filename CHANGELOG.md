@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.2.0
+
+### Fixed
+
+- **Cloudflare challenges could fail with the extension enabled.** The `attachShadow` hook was injected into every page and every frame — including the `challenges.cloudflare.com` iframe that runs Turnstile. Cloudflare's integrity checks treat a patched `Element.prototype.attachShadow` as a bot signature, so the "Verify you are human" step could fail or loop forever. Challenge infrastructure (`cloudflare.com`, hCaptcha, reCAPTCHA, Arkose, FunCaptcha) is now excluded at three layers: manifest `exclude_matches`, a synchronous hostname denylist inside the hook, and a guard in the service worker's inject-into-existing-tabs path.
+
+### Changed
+
+- **The main-world hook no longer runs on every site.** It is declared in the manifest only for the built-in profiles that actually need closed-Shadow-DOM piercing (Gemini, Google AI Studio, Copilot/Bing, Reddit, YouTube, NotebookLM). Any other domain can opt in per site with the new **closed Shadow DOM** checkbox in Settings → Sites, which registers a dynamic `document_start` MAIN-world script for that host only. Every other page — including Cloudflare-protected ones — sees an untouched `attachShadow`.
+- Removed the dead `openClosedShadow` advanced toggle. It was saved and displayed, but the hook runs in the MAIN world and could never read it; the per-site opt-in replaces it.
+
+### Added
+
+- Per-site `pierce` override (settings schema v6): `sites: { "example.com": { "pierce": true } }` — the service worker keeps dynamic hook registrations in sync with it, and drops them when the site rule or the global Shadow DOM toggle is turned off.
+
 ## 4.1.0
 
 ### Added

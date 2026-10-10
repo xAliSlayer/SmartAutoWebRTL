@@ -128,6 +128,8 @@ Sites without a profile fall back to a generic one that still works — the exte
 
 Angular Material, YouTube and Reddit render inside Shadow DOM, and some of it is `mode: 'closed'` — completely invisible to a normal content script, which is why Persian text inside those components never gets fixed. A hook in the page's main world at `document_start` opens them and announces new roots by event, so there's no polling loop burning CPU.
 
+That hook is deliberately narrow. It is declared in the manifest only for the built-in profiles that actually need it (Gemini, Google AI Studio, Copilot/Bing, Reddit, YouTube, NotebookLM); any other site can opt in from Settings → Sites with the **closed Shadow DOM** checkbox, which registers a dynamic `document_start` script for that host alone. It never runs on anti-bot or challenge infrastructure — `cloudflare.com` (including `challenges.cloudflare.com` / Turnstile), hCaptcha, reCAPTCHA, Arkose, FunCaptcha — because a patched `attachShadow` is exactly what those systems are built to detect.
+
 ### Inputs that behave
 
 Text fields get `unicode-bidi: plaintext` and `dir="auto"`, which hands the decision to the browser **per line**. Type Persian, get RTL. Start the next line in English, get LTR. No JavaScript runs on your keystrokes.
@@ -187,7 +189,7 @@ Remap at `chrome://extensions/shortcuts`. There's a right-click menu too, and th
 | `storage` | save your settings |
 | `scripting` | activate tabs that were already open when you installed or updated |
 | `contextMenus` | the right-click menu |
-| `<all_urls>` | read text on whichever page you're currently on |
+| `<all_urls>` | read text on whichever page you're currently on, and register per-site hooks when you opt a domain into closed-Shadow-DOM piercing |
 
 ---
 

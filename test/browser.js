@@ -296,16 +296,16 @@ const setRange = (pg, sel, val) => pg.evaluate(([s, v]) => {
     eq('استایل در shadow باز اعمال شد', sOpen && sOpen.dir, 'rtl');
     ok('فونت درون shadow هم اعمال شد', sOpen && sOpen.font === true);
 
-    const sClosed = await page.evaluate(() => {
-      const host = document.getElementById('shadow-closed');
-      const r = host.shadowRoot || window.__closedRef;
-      if (!r) return { forcedOpen: false };
-      const el = r.getElementById('c-fa');
-      return { forcedOpen: !!host.shadowRoot, fa: el.getAttribute('data-pwm-dir'), dir: getComputedStyle(el).direction };
-    });
-    ok('shadow بسته به‌زور باز شد (هوک MAIN world)', sClosed.forcedOpen === true, JSON.stringify(sClosed));
-    eq('فارسی در shadow بسته ⇒ rtl', sClosed.fa, 'rtl');
-    eq('استایل در shadow بسته اعمال شد', sClosed.dir, 'rtl');
+    /* از نسخهٔ ۴.۲ هوک MAIN-world فقط روی سایت‌های pierce یا opt-in کاربر اجرا
+     * می‌شود؛ پس اینجا — سایت عمومیِ بدون opt-in — ریشهٔ closed باید بسته بماند. */
+    const sClosed = await page.evaluate(() => ({
+      hooked: window.__pwmHooked === true,
+      forcedOpen: !!document.getElementById('shadow-closed').shadowRoot,
+      ref: !!window.__closedRef
+    }));
+    eq('سایت عمومی هوک MAIN-world نمی‌گیرد', sClosed.hooked, false);
+    eq('shadow بسته بدون opt-in بسته ماند', sClosed.forcedOpen, false);
+    ok('مرجع closed در صفحه موجود است', sClosed.ref === true);
 
     const sNested = await page.evaluate(() => {
       const r = document.getElementById('shadow-nested').shadowRoot;
@@ -492,6 +492,33 @@ const setRange = (pg, sel, val) => pg.evaluate(([s, v]) => {
     eq('پس از پاک‌کردن، ظرف بیرونی رها شد', await dirOf('#cs-wrap'), null);
     eq('و بلوک درونی برگشت', await dirOf('#cs-inner'), 'rtl');
     eq('و پاراگراف محافظ‌شده هم برگشت', await dirOf('#cs-guard'), 'rtl');
+
+    section('نفوذ در Shadow بسته — opt-in به‌ازای سایت');
+    /* مسیر واقعی کاربر: تیک «Shadow DOM بسته» در تنظیمات → ثبت پویای content
+     * script در service-worker → بارگذاری دوباره صفحه → هوک اجرا می‌شود.
+     * این همان مسیری است که جایگزین تزریق سراسری <all_urls> شده است. */
+    await tap(opt, '#tabs button[data-tab="sites"]');
+    await sleep(200);
+    await opt.evaluate(() => {
+      document.getElementById('sel-host-new').value = '127.0.0.1';
+      document.getElementById('sel-pierce').checked = true;
+    });
+    await tap(opt, '#sel-save');
+    await sleep(1500); // مهلت ثبت پویا در service-worker
+    await page.reload({ waitUntil: 'load' });
+    await sleep(1500);
+    const optIn = await page.evaluate(() => {
+      const host = document.getElementById('shadow-closed');
+      const r = host.shadowRoot;
+      if (!r) return { hooked: window.__pwmHooked === true, forcedOpen: false, fa: null, dir: null };
+      const el = r.getElementById('c-fa');
+      return { hooked: window.__pwmHooked === true, forcedOpen: true, fa: el.getAttribute('data-pwm-dir'), dir: getComputedStyle(el).direction };
+    });
+    ok('پس از opt-in هوک MAIN-world اجرا شد', optIn.hooked === true);
+    ok('shadow بسته به‌زور باز شد', optIn.forcedOpen === true);
+    eq('فارسی در shadow بسته ⇒ rtl', optIn.fa, 'rtl');
+    eq('استایل در shadow بسته اعمال شد', optIn.dir, 'rtl');
+    eq('موتور پس از بارگذاری دوباره فعال است', await dirOf('#fa-assist'), 'rtl');
 
     section('همگام‌سازی تنظیمات');
     /* تنظیمات باید در storage.sync بنشیند و فونت آپلودی در storage.local بماند */

@@ -466,6 +466,38 @@
     };
   }
 
+  /* دامنه‌های زیرساختِ challenge و anti-bot؛ هوکِ Shadow DOM هرگز روی آن‌ها
+   * اجرا نمی‌شود. Turnstile و امثالش دست‌کاریِ attachShadow را نشانه‌ی ربات
+   * می‌شمارند و challenge همان‌جا می‌شکند، پس این لیست عمداً کوتاه و صریح است. */
+  var HOOK_DENIED_HOSTS = [
+    'cloudflare.com', // شامل challenges.cloudflare.com (Turnstile) و dash
+    'hcaptcha.com',
+    'recaptcha.net',
+    'recaptcha.google.com',
+    'arkoselabs.com',
+    'funcaptcha.com'
+  ];
+
+  /** آیا این دامنه زیرساخت challenge است؟ (شامل زیردامنه‌ها) */
+  function isDeniedHost(host) {
+    var h = normalizeHost(host);
+    if (!h) return false;
+    for (var i = 0; i < HOOK_DENIED_HOSTS.length; i++) {
+      var d = HOOK_DENIED_HOSTS[i];
+      if (h === d || h.slice(-(d.length + 1)) === '.' + d) return true;
+    }
+    return false;
+  }
+
+  /** همه‌ی hostهایی که پروفایلشان pierce دارد — همان پوشش ایستای hook در manifest */
+  function pierceHosts() {
+    var out = [];
+    for (var i = 0; i < PROFILES.length; i++) {
+      if (PROFILES[i].pierce) out = out.concat(PROFILES[i].hosts || []);
+    }
+    return out;
+  }
+
   /** آیا هدر CSP این دامنه باید حذف شود؟ (برای تزریق فونت در Shadow DOM) */
   function needsCsp(host) {
     var p = forHost(host);
@@ -485,9 +517,12 @@
     PROFILES: PROFILES,
     GENERIC_ANCHORS: GENERIC_ANCHORS,
     GENERIC_GUARDS: GENERIC_GUARDS,
+    HOOK_DENIED_HOSTS: HOOK_DENIED_HOSTS,
     normalizeHost: normalizeHost,
     forHost: forHost,
     resolve: resolve,
+    isDeniedHost: isDeniedHost,
+    pierceHosts: pierceHosts,
     needsCsp: needsCsp,
     cspHosts: cspHosts
   };

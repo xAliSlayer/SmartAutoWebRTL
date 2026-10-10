@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "short_name": "PWM Pro",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "default_locale": "fa",
   "description": "__MSG_extDescription__",
   "minimum_chrome_version": "111",
@@ -41,7 +41,25 @@
   "content_scripts": [
     {
       "matches": [
-        "<all_urls>"
+        "*://*.gemini.google.com/*",
+        "*://*.bard.google.com/*",
+        "*://*.aistudio.google.com/*",
+        "*://*.makersuite.google.com/*",
+        "*://*.copilot.microsoft.com/*",
+        "*://*.bing.com/*",
+        "*://*.reddit.com/*",
+        "*://*.youtube.com/*",
+        "*://*.notebooklm.google.com/*",
+        "*://*.notebooklm.google/*"
+      ],
+      "exclude_matches": [
+        "*://*.cloudflare.com/*",
+        "*://*.hcaptcha.com/*",
+        "*://*.recaptcha.net/*",
+        "*://*.recaptcha.google.com/*",
+        "*://*.google.com/recaptcha*",
+        "*://*.arkoselabs.com/*",
+        "*://*.funcaptcha.com/*"
       ],
       "js": [
         "src/main-world/hook.js"
@@ -54,6 +72,15 @@
     {
       "matches": [
         "<all_urls>"
+      ],
+      "exclude_matches": [
+        "*://*.cloudflare.com/*",
+        "*://*.hcaptcha.com/*",
+        "*://*.recaptcha.net/*",
+        "*://*.recaptcha.google.com/*",
+        "*://*.google.com/recaptcha*",
+        "*://*.arkoselabs.com/*",
+        "*://*.funcaptcha.com/*"
       ],
       "js": [
         "src/core/bidi.js",

@@ -94,6 +94,15 @@ function testSites(PWM) {
   eq('تعداد پروفایل‌ها', S.PROFILES.length, 27);
   const ids = new Set(S.PROFILES.map((p) => p.id));
   eq('شناسه‌های پروفایل یکتا هستند', ids.size, S.PROFILES.length);
+
+  ok('challenges.cloudflare.com ممنوع است', S.isDeniedHost('challenges.cloudflare.com') === true);
+  ok('dash.cloudflare.com ممنوع است', S.isDeniedHost('dash.cloudflare.com') === true);
+  ok('زیردامنه‌ی ممنوع هم گرفته می‌شود', S.isDeniedHost('api.hcaptcha.com') === true);
+  ok('example.com ممنوع نیست', S.isDeniedHost('example.com') === false);
+  ok('host خالی ممنوع نیست', S.isDeniedHost('') === false);
+  ok('pierceHosts شامل youtube.com است', S.pierceHosts().indexOf('youtube.com') >= 0);
+  ok('pierceHosts شامل gemini.google.com است', S.pierceHosts().indexOf('gemini.google.com') >= 0);
+  ok('pierceHosts سایت بدون pierce را نمی‌گیرد', S.pierceHosts().indexOf('chatgpt.com') === -1);
 }
 
 /* ========================================================================
@@ -347,7 +356,7 @@ async function testSettings() {
   const s = St.sanitize({});
   eq('پیش‌فرض: فعال', s.enabled, true);
   eq('پیش‌فرض: حالت هوشمند', s.mode, 'smart');
-  eq('نسخه‌ی طرح', s.version, 5);
+  eq('نسخه‌ی طرح', s.version, 6);
 
   eq('حالت نامعتبر اصلاح می‌شود', St.sanitize({ mode: 'hack' }).mode, 'smart');
   eq('آستانه‌ی خارج از بازه محدود می‌شود', St.sanitize({ threshold: 99 }).threshold, 1);
@@ -424,6 +433,9 @@ async function testSettings() {
   eq('بازنویسی: لنگر نگه داشته می‌شود', ov.anchors[0], '.msg');
   eq('بازنویسی: حالت اعتبارسنجی می‌شود', St.sanitizeSiteOverride({ mode: 'hack' }).mode, 'smart');
   eq('بازنویسی خالی ⇒ null', St.sanitizeSiteOverride({}), null);
+  eq('بازنویسی: pierce بولی نگه داشته می‌شود', St.sanitizeSiteOverride({ pierce: true }).pierce, true);
+  eq('بازنویسی: pierce غیر بولی حذف می‌شود', (St.sanitizeSiteOverride({ pierce: 'yes' }) || {}).pierce, undefined);
+  ok('کلید مردهٔ openClosedShadow پاک می‌شود', St.sanitize({ adv: { openClosedShadow: true } }).adv.openClosedShadow === undefined);
 
   const withSel = St.sanitize({ sites: { 'Example.COM:8080': { anchors: ['.msg', '.a{}'], guards: ['pre'] } } });
   ok('دامنه نرمال‌سازی می‌شود', !!withSel.sites['example.com']);
@@ -467,6 +479,31 @@ function testProject() {
   eq('manifest v3', mf.manifest_version, 3);
   ok('نسخه ۴ است', /^4\./.test(mf.version), mf.version);
   ok('مجوز declarativeNetRequest حذف شده', (mf.permissions || []).indexOf('declarativeNetRequest') === -1);
+
+  /* هوک MAIN-world دیگر سراسری نیست؛ فقط سایت‌های pierce + opt-in های پویای کاربر */
+  const hookCs = (mf.content_scripts || []).filter((cs) => (cs.js || []).indexOf('src/main-world/hook.js') >= 0)[0];
+  ok('هوک MAIN-world دیگر <all_urls> نیست', !!hookCs && hookCs.matches.indexOf('<all_urls>') === -1);
+  ok('هوک روی الگوهای مشخصی اجرا می‌شود', !!hookCs && hookCs.matches.length >= 10);
+  const badPatterns = (hookCs.matches || []).filter((p) => !/^\*:\/\/(\*\.)?[a-z0-9.-]+\/\*$/.test(p));
+  eq('الگوهای هوک معتبرند', badPatterns.length, 0, badPatterns.join(','));
+  (mf.content_scripts || []).forEach((cs, i) => {
+    ok('content script شماره ' + (i + 1) + ' دامنه‌های challenge را کنار می‌گذارد', (cs.exclude_matches || []).indexOf('*://*.cloudflare.com/*') >= 0);
+  });
+  const patternCovers = (pattern, host) => {
+    const m = /^\*:\/\/(\*\.)?([^/]+)\//.exec(pattern);
+    if (!m) return false;
+    return m[1] ? host === m[2] || host.endsWith('.' + m[2]) : host === m[2];
+  };
+  const PWMdeny = loadPure();
+  const uncovered = PWMdeny.Sites.pierceHosts().filter((h) => !hookCs.matches.some((p) => patternCovers(p, h)));
+  eq('همه‌ی hostهای pierce با manifest پوشش داده می‌شوند', uncovered.length, 0, uncovered.join(','));
+  const hookSrc = fs.readFileSync(path.join(ROOT, 'src/main-world/hook.js'), 'utf8');
+  PWMdeny.Sites.HOOK_DENIED_HOSTS.forEach((d) => {
+    ok('hook.js دامنه‌ی ممنوع ' + d + ' را می‌شناسد', hookSrc.indexOf("'" + d + "'") >= 0);
+  });
+  const swSrc = fs.readFileSync(path.join(ROOT, 'src/background/service-worker.js'), 'utf8');
+  ok('service-worker اسکریپت‌های پویای hook را همگام می‌کند', swSrc.indexOf('syncHookScripts') >= 0);
+  ok('service-worker دامنه‌های ممنوع را کنار می‌گذارد', swSrc.indexOf('isDeniedHost') >= 0);
 
   const files = [];
   (mf.content_scripts || []).forEach((cs) => {

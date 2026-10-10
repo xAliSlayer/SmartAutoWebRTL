@@ -8,7 +8,7 @@
   'use strict';
   var PWM = (root.PWM = root.PWM || {});
 
-  var SCHEMA_VERSION = 5;
+  var SCHEMA_VERSION = 6;
   var STORE_KEY = 'pwm';
   var LOCAL_KEY = 'pwmLocal'; // فقط چیزهایی که در sync جا نمی‌شوند (فونت آپلودی)
 
@@ -65,7 +65,6 @@
     /* ---- پیشرفته ---- */
     adv: {
       pierceShadow: true, // نفوذ در Shadow DOM
-      openClosedShadow: true, // بازکردن Shadow های closed در main world
       mirrorLayout: false, // آینه‌کردن چیدمان (خطرناک، پیش‌فرض خاموش)
       debounce: 60, // میلی‌ثانیه؛ فشرده‌سازی رویدادهای Mutation
       budgetMs: 8, // سقف زمان هر برش پردازش (تقسیم کار در فریم‌ها)
@@ -173,6 +172,9 @@
     if (!isObj(ov)) return null;
     var out = {};
     if (typeof ov.enabled === 'boolean') out.enabled = ov.enabled;
+    /* pierce: opt-in دامنه‌ای برای هوکِ Shadow بسته — فقط با ثبت پویای
+     * service-worker معنا دارد؛ sanitize ذخیره‌سازی است. */
+    if (typeof ov.pierce === 'boolean') out.pierce = ov.pierce;
     if (ov.mode !== undefined) out.mode = oneOf(ov.mode, ['smart', 'auto', 'force'], 'smart');
     if (ov.threshold !== undefined) out.threshold = clamp(ov.threshold, 0.05, 1, 0.3);
     if (isObj(ov.font)) {
@@ -238,7 +240,9 @@
     s.typo.isolateInline = !!s.typo.isolateInline;
 
     s.adv.pierceShadow = !!s.adv.pierceShadow;
-    s.adv.openClosedShadow = !!s.adv.openClosedShadow;
+    /* کلید مرده‌ی نسخه‌های پیشین؛ هوک در MAIN world هیچ‌وقت نمی‌توانست آن را
+     * بخواند و تنظیمات قدیمی ممکن است هنوز آن را داشته باشند. */
+    delete s.adv.openClosedShadow;
     s.adv.mirrorLayout = !!s.adv.mirrorLayout;
     s.adv.debounce = clamp(s.adv.debounce, 0, 1000, 60);
     s.adv.budgetMs = clamp(s.adv.budgetMs, 2, 50, 8);

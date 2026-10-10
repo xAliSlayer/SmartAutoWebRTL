@@ -117,7 +117,6 @@
     $('#liveTyping').checked = S.liveTyping;
 
     $('#pierce').checked = S.adv.pierceShadow;
-    $('#openClosed').checked = S.adv.openClosedShadow;
     $('#badge').checked = S.adv.badge;
     $('#debug').checked = S.adv.debug;
     $('#mirror').checked = S.adv.mirrorLayout;
@@ -218,6 +217,7 @@
           return (
             '<div class="site-row"><span class="host">' + h + '</span><span class="tags">' +
             (prof ? '<span class="tag">' + prof.label + '</span>' : '') +
+            (ov.pierce ? '<span class="tag">Shadow</span>' : '') +
             '<span class="tag ' + (on ? 'on' : 'off') + '">' + (on ? 'روشن' : 'خاموش') + '</span>' +
             '<button class="btn sm" data-flip="' + h + '">تغییر</button>' +
             '<button class="btn danger sm" data-del="' + h + '">حذف</button>' +
@@ -379,7 +379,6 @@
     ['#placeholders', 'placeholders'],
     ['#liveTyping', 'liveTyping'],
     ['#pierce', 'adv.pierceShadow'],
-    ['#openClosed', 'adv.openClosedShadow'],
     ['#badge', 'adv.badge'],
     ['#debug', 'adv.debug'],
     ['#mirror', 'adv.mirrorLayout'],
@@ -467,6 +466,7 @@
     var ov = (S.sites || {})[h] || {};
     $('#sel-anchors').value = (ov.anchors || []).join('\n');
     $('#sel-guards').value = (ov.guards || []).join('\n');
+    $('#sel-pierce').checked = !!ov.pierce;
     $('#sel-report').hidden = true;
     $('#sel-test-out').hidden = true;
   }
@@ -533,7 +533,11 @@
     var cur = next.sites[h] || {};
     cur.anchors = anchors;
     cur.guards = guards;
-    if (cur.enabled === undefined && !anchors.length && !guards.length) delete next.sites[h];
+    /* pierce فقط با تیک صریح می‌ماند؛ برداشتن تیک کلید را کامل حذف می‌کند تا
+     * content script پویا در service-worker هم unregistered شود. */
+    if ($('#sel-pierce').checked) cur.pierce = true;
+    else delete cur.pierce;
+    if (cur.enabled === undefined && !anchors.length && !guards.length && !cur.pierce) delete next.sites[h];
     else next.sites[h] = cur;
 
     writing = true;

@@ -13,6 +13,34 @@
  * ==========================================================================*/
 (function () {
   'use strict';
+
+  /* دامنه‌های ممنوع — همان HOOK_DENIED_HOSTS در core/sites.js. این فایل در
+   * MAIN world و بدون دسترسی به ماژول‌ها تزریق می‌شود، پس لیست اینجا کپی شده
+   * و باید با sites.js همگام بماند؛ تست یکپارچگی همین را چک می‌کند. */
+  var DENIED_HOSTS = [
+    'cloudflare.com',
+    'hcaptcha.com',
+    'recaptcha.net',
+    'recaptcha.google.com',
+    'arkoselabs.com',
+    'funcaptcha.com'
+  ];
+
+  function deniedHere() {
+    try {
+      var h = (location.hostname || '').toLowerCase();
+      for (var i = 0; i < DENIED_HOSTS.length; i++) {
+        var d = DENIED_HOSTS[i];
+        if (h === d || h.slice(-(d.length + 1)) === '.' + d) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  /* زیرساخت challenge: هرگز attachShadow را دست نمی‌زنیم؛ چون این همان
+   * نشانه‌ای است که anti-bot دنبالش می‌گرد. */
+  if (deniedHere()) return;
+
   if (window.__pwmHooked) return;
   window.__pwmHooked = true;
 
