@@ -12,7 +12,7 @@ Your code blocks, math, icons, buttons and the site's own layout stay exactly as
 [![Manifest V3](https://img.shields.io/badge/manifest-V3-6366f1?style=flat-square)](manifest.json)
 [![Tests](https://img.shields.io/badge/tests-194_unit_+_125_browser-22c55e?style=flat-square)](test/)
 [![Network requests](https://img.shields.io/badge/network_requests-zero-0ea5e9?style=flat-square)](#privacy-and-permissions)
-[![Size](https://img.shields.io/badge/download-463_KB-a855f7?style=flat-square)](../../releases/latest)
+[![Size](https://img.shields.io/badge/download-470_KB-a855f7?style=flat-square)](../../releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](LICENSE)
 
 [**Install**](#install) · [Why it's different](#the-problem-with-most-rtl-extensions) · [Features](#features) · [Privacy](#privacy-and-permissions) · [How it works](#how-it-works) · [فارسی](README.fa.md)
@@ -255,7 +255,7 @@ node tools/shots.js   # regenerate docs/*.png
 
 > **Chrome ≥ 137 started removing `--load-extension`, and by Chrome 150 the switch is inert** — Puppeteer cannot load an unpacked extension in Chrome at all any more. The browser suite therefore runs on **Edge** by default (same Chromium engine). Override with `CHROME_PATH`.
 
-CI runs the unit suite on every push. The browser suite needs a real window, so it stays local.
+CI runs the unit suite on every push, and the browser suite too — on a Windows runner with Edge.
 
 ---
 

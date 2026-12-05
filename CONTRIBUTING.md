@@ -4,7 +4,7 @@
 
 ```bash
 git clone <your-fork>
-cd RTL-PersianWebMixer-Extension
+cd SmartAutoWebRTL
 npm install          # jsdom + puppeteer-core (dev only; the extension itself has no deps)
 ```
 
@@ -13,8 +13,8 @@ Load the folder as an unpacked extension (`chrome://extensions` → Developer mo
 ## Tests must pass before a PR
 
 ```bash
-npm test              # 169 unit tests — fast, no browser
-npm run test:browser  # 120 integration tests — loads the real extension
+npm test              # 194 unit tests — fast, no browser
+npm run test:browser  # 125 integration tests — loads the real extension
 ```
 
 The browser suite runs on **Edge** by default because Chrome ≥ 137 removed `--load-extension`. Override with `CHROME_PATH=/path/to/browser`.
@@ -41,6 +41,15 @@ Site profiles live in `src/core/sites.js`. A profile answers two questions: *wha
 Generic anchors and guards are appended automatically, so list only what's specific to the site. Every selector is validated by `test/run.js` — an invalid one fails the suite.
 
 To find the right anchor: open the site, turn on **Debug mode** in Settings → Advanced. Marked blocks get a colored outline, so you can see immediately whether the extension grabbed the whole message or one inner span.
+
+## Keeping profiles healthy
+
+Sites redesign their DOM without warning, and a broken profile fails silently: the page simply stops right-aligning. When you notice one, or right after a big site update:
+
+1. Turn on **Debug mode** and confirm the colored outline no longer lands on the message blocks.
+2. Fix the anchor/guard selectors in `src/core/sites.js` against the live DOM.
+3. Run `npm test` — a selector that no longer compiles fails the suite.
+4. Spot-check the five or six most-used profiles on live pages; Persian paragraphs must still flip and code blocks must stay LTR.
 
 ## Code style
 

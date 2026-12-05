@@ -12,7 +12,7 @@
 [![Manifest V3](https://img.shields.io/badge/manifest-V3-6366f1?style=flat-square)](manifest.json)
 [![Tests](https://img.shields.io/badge/tests-194_unit_+_125_browser-22c55e?style=flat-square)](test/)
 [![Network requests](https://img.shields.io/badge/network_requests-zero-0ea5e9?style=flat-square)](#privacy)
-[![Size](https://img.shields.io/badge/download-463_KB-a855f7?style=flat-square)](../../releases/latest)
+[![Size](https://img.shields.io/badge/download-470_KB-a855f7?style=flat-square)](../../releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](LICENSE)
 
 [**نصب**](#install) · [چه فرقی داره](#why) · [قابلیت‌ها](#features) · [حریم خصوصی](#privacy) · [معماری](#how) · [English](README.md)
@@ -263,7 +263,7 @@ node tools/shots.js   # ساخت دوباره‌ی docs/*.png
 
 > **کروم از نسخه‌ی ۱۳۷ حذف `--load-extension` رو شروع کرد و توی نسخه‌ی ۱۵۰ این سوئیچ کاملاً بی‌اثره** — دیگه Puppeteer به‌هیچ‌وجه نمی‌تونه توی کروم افزونه‌ی unpacked لود کنه. پس مجموعه‌ی مرورگری به‌طور پیش‌فرض روی **اِج** اجرا می‌شه (همون موتور Chromium). با `CHROME_PATH` قابل تغییره.
 
-CI روی هر push آزمون‌های واحد رو اجرا می‌کنه. آزمون مرورگری به پنجره‌ی واقعی نیاز داره، پس محلی می‌مونه.
+CI روی هر push آزمون‌های واحد رو اجرا می‌کنه، و مجموعه‌ی مرورگری رو هم — روی یه runner ویندوزی با اِج.
 
 ---
 
