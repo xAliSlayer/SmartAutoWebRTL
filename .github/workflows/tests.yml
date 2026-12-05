@@ -20,6 +20,19 @@ jobs:
       - name: Run test suite
         run: node test/run.js
 
-  # آزمون مرورگری عمداً در CI اجرا نمی‌شود: بارگذاری افزونه‌ی MV3 به یک پنجره‌ی
-  # واقعی نیاز دارد و Chrome ≥ ۱۳۷ سوئیچ --load-extension را حذف کرده است.
-  # به‌صورت محلی با `npm run test:browser` (روی Edge) اجرایش کنید.
+  browser:
+    name: browser + Edge
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install deps
+        run: npm install --no-save jsdom@26.1.0 puppeteer-core@24.10.2
+      - name: Run browser suite
+        run: node test/browser.js
+
+  # چرا ویندوز و اِج: بارگذاری افزونه‌ی MV3 به پنجره‌ی واقعی نیاز دارد و
+  # Chrome ≥ ۱۳۷ سوئیچ --load-extension را حذف کرده؛ اِج روی windows-latest
+  # از قبل نصب است و همان موتور Chromium را دارد.

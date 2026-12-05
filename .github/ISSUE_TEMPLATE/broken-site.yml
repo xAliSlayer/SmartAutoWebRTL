@@ -1,0 +1,44 @@
+name: گزارش سایت
+description: سایتی درست راست‌چین نشده، یا متن اشتباهی چرخیده
+title: "[site] "
+labels: ["site-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        اول **Settings → Advanced → Debug mode** را روشن کن؛ دور هر بلوکی که افزونه شناسایی کرده کادر رنگی می‌آید و در بیشتر گزارش‌ها همین اسکرین‌شات کافی است.
+  - type: input
+    id: url
+    attributes:
+      label: آدرس صفحه
+      placeholder: https://example.com/page
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: مرورگر و نسخه
+      placeholder: Chrome 137 / Edge 136
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: حالت تشخیص
+      options:
+        - هوشمند (پیش‌فرض)
+        - خودکار
+        - سخت‌گیر
+        - نمی‌دانم
+  - type: textarea
+    id: problem
+    attributes:
+      label: مشکل چیست؟
+      description: کدام متن باید راست‌چین می‌شد؟ چه چیزی چرخید یا نچرخید؟
+    validations:
+      required: true
+  - type: textarea
+    id: debug
+    attributes:
+      label: اسکرین‌شات Debug mode
+      description: تصویر را همین‌جا drag & drop کن
