@@ -10,9 +10,9 @@
 بلوک‌های کد، فرمول‌های ریاضی، آیکون‌ها، دکمه‌ها و چیدمان خود سایت دقیقاً همان‌طور که بودند می‌مانند.
 
 [![Manifest V3](https://img.shields.io/badge/manifest-V3-6366f1?style=flat-square)](manifest.json)
-[![Tests](https://img.shields.io/badge/tests-169_unit_+_120_browser-22c55e?style=flat-square)](test/)
+[![Tests](https://img.shields.io/badge/tests-194_unit_+_125_browser-22c55e?style=flat-square)](test/)
 [![Network requests](https://img.shields.io/badge/network_requests-zero-0ea5e9?style=flat-square)](#privacy)
-[![Size](https://img.shields.io/badge/download-452_KB-a855f7?style=flat-square)](../../releases/latest)
+[![Size](https://img.shields.io/badge/download-463_KB-a855f7?style=flat-square)](../../releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](LICENSE)
 
 [**نصب**](#install) · [چه تفاوتی دارد](#why) · [قابلیت‌ها](#features) · [حریم خصوصی](#privacy) · [معماری](#how) · [English](README.md)
@@ -207,7 +207,7 @@ Angular Material، یوتیوب و ردیت درون Shadow DOM رندر می‌
 src/core/            منطق خالص — بدون chrome.* و بدون DOM در زمان بارگذاری
   bidi.js            تشخیص جهت با شمارش نویسه‌های قوی
   sites.js           ۲۷ پروفایل سایت: لنگرها، نگهبان‌ها، سلکتور ورودی‌ها
-  settings.js        طرح تنظیمات، اعتبارسنجی، مهاجرت v3→v5، تنظیمات هر دامنه
+  settings.js        طرح تنظیمات، اعتبارسنجی، مهاجرت v3→v6، تنظیمات هر دامنه
   css.js             تولید استایل + تزریق با Constructable Stylesheets
 src/content/
   engine.js          پیمایش تدریجی DOM، نشانه‌گذاری، مدیریت Shadow DOM
@@ -215,7 +215,7 @@ src/content/
 src/main-world/      هوک attachShadow (دنیای MAIN، هنگام document_start)
 src/background/      سرویس‌ورکر: نشان آیکن، منوی راست‌کلیک، میان‌برها، تزریق
 src/popup/           رابط پاپ‌آپ
-src/options/         صفحه‌ی تنظیمات — ۶ زبانه + آزمایشگاه تشخیص
+src/options/         صفحه‌ی تنظیمات — ۶ زبانه، شامل آزمایشگاه تشخیص
 ```
 
 فایل‌های `core/` عمداً هیچ وابستگی ندارند، پس همان کد در content script، پاپ‌آپ، صفحه‌ی تنظیمات، سرویس‌ورکر **و** زیر Node در مجموعه‌ی آزمون اجرا می‌شود. به همین دلیل است که منطق تشخیص را می‌توان بدون هیچ مرورگری آزمود.
@@ -251,9 +251,9 @@ src/options/         صفحه‌ی تنظیمات — ۶ زبانه + آزمای
 ```bash
 npm install           # jsdom و puppeteer-core، فقط برای توسعه
 
-npm test              # ۱۶۹ آزمون واحد — منطق + jsdom، بدون نیاز به مرورگر
-npm run test:browser  # ۱۲۰ آزمون یکپارچه — افزونه‌ی واقعی را بار می‌کند
-npm run pack          # → dist/persian-web-mixer-v4.1.0.zip
+npm test              # ۱۹۴ آزمون واحد — منطق + jsdom، بدون نیاز به مرورگر
+npm run test:browser  # ۱۲۵ آزمون یکپارچه — افزونه‌ی واقعی را بار می‌کند
+npm run pack          # → dist/persian-web-mixer-v4.2.0.zip
 node tools/shots.js   # ساخت دوباره‌ی docs/*.png
 ```
 

@@ -10,9 +10,9 @@ Detects Persian/Arabic text on any page and right-aligns **only that text**.<br>
 Your code blocks, math, icons, buttons and the site's own layout stay exactly as they were.
 
 [![Manifest V3](https://img.shields.io/badge/manifest-V3-6366f1?style=flat-square)](manifest.json)
-[![Tests](https://img.shields.io/badge/tests-169_unit_+_120_browser-22c55e?style=flat-square)](test/)
+[![Tests](https://img.shields.io/badge/tests-194_unit_+_125_browser-22c55e?style=flat-square)](test/)
 [![Network requests](https://img.shields.io/badge/network_requests-zero-0ea5e9?style=flat-square)](#privacy-and-permissions)
-[![Size](https://img.shields.io/badge/download-452_KB-a855f7?style=flat-square)](../../releases/latest)
+[![Size](https://img.shields.io/badge/download-463_KB-a855f7?style=flat-square)](../../releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](LICENSE)
 
 [**Install**](#install) · [Why it's different](#the-problem-with-most-rtl-extensions) · [Features](#features) · [Privacy](#privacy-and-permissions) · [How it works](#how-it-works) · [فارسی](README.fa.md)
@@ -199,7 +199,7 @@ Remap at `chrome://extensions/shortcuts`. There's a right-click menu too, and th
 src/core/            pure logic — no chrome.*, no DOM at load time
   bidi.js            direction detection by strong-character counting
   sites.js           27 site profiles: anchors, guards, input selectors
-  settings.js        schema, validation, v3→v5 migration, per-domain config
+  settings.js        schema, validation, v3→v6 migration, per-domain config
   css.js             stylesheet generation + Constructable Stylesheet injection
 src/content/
   engine.js          incremental DOM walk, marking, Shadow DOM management
@@ -207,7 +207,7 @@ src/content/
 src/main-world/      attachShadow hook (MAIN world, document_start)
 src/background/      service worker: badge, context menu, commands, injection
 src/popup/           popup UI
-src/options/         settings page — 6 tabs + the detection Lab
+src/options/         settings page — 6 tabs, including the detection Lab
 ```
 
 The `core/` files are deliberately dependency-free, so the same code runs in the content script, the popup, the settings page, the service worker **and** under Node in the test suite. That's why the detection logic can be tested without a browser at all.
@@ -243,9 +243,9 @@ Only the subtree of changed nodes is queued. Work runs in `budgetMs` slices that
 ```bash
 npm install           # jsdom + puppeteer-core, dev only
 
-npm test              # 169 unit tests — logic + jsdom, no browser needed
-npm run test:browser  # 120 integration tests — loads the real extension
-npm run pack          # → dist/persian-web-mixer-v4.1.0.zip
+npm test              # 194 unit tests — logic + jsdom, no browser needed
+npm run test:browser  # 125 integration tests — loads the real extension
+npm run pack          # → dist/persian-web-mixer-v4.2.0.zip
 node tools/shots.js   # regenerate docs/*.png
 ```
 
