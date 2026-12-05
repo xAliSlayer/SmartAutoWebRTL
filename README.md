@@ -33,7 +33,7 @@ Takes about a minute. No build step, no dependencies, no sign-in — it's plain 
 **1. Get the files.** Either download and unzip [the latest release](../../releases/latest), or clone:
 
 ```bash
-git clone https://github.com/xAliSlayer/SmartAutoPersianRTL.git
+git clone https://github.com/xAliSlayer/SmartAutoWebRTL.git
 ```
 
 Put the folder somewhere permanent — `Documents`, not `Downloads`. Chromium loads an unpacked extension **by path**, so moving or deleting the folder later uninstalls it.

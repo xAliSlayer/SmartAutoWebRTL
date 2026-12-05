@@ -35,7 +35,7 @@
 **۱. فایل‌ها را بگیرید.** یا [آخرین نسخه](../../releases/latest) را دانلود و از حالت فشرده خارج کنید، یا کلون کنید:
 
 ```bash
-git clone https://github.com/xAliSlayer/SmartAutoPersianRTL.git
+git clone https://github.com/xAliSlayer/SmartAutoWebRTL.git
 ```
 
 پوشه را جایی بگذارید که بماند — `Documents`، نه `Downloads`. کرومیوم افزونه‌ی بسته‌بندی‌نشده را **از روی مسیرش** بار می‌کند، پس جابه‌جا یا حذف‌کردن پوشه بعداً یعنی حذف افزونه.
