@@ -16,9 +16,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
       - name: Unit suite
-        run: npm install --no-save jsdom@26.1.0 && node test/run.js
+        run: npm ci && node test/run.js
       - name: Build the zip
         run: node tools/pack.js
       - name: Publish the release
