@@ -36,6 +36,7 @@
     lh: $('lh'),
     lhOut: $('lh-out'),
     stats: $('stats'),
+    bugReport: $('bug-report'),
     rescan: $('rescan'),
     options: $('options')
   };
@@ -227,7 +228,9 @@
     }
   }
 
+  var lastReport = null;
   function renderStats(report) {
+    lastReport = report || lastReport;
     if (!report) {
       el.stats.textContent = host ? 'در این صفحه فعال نیست' : '';
       return;
@@ -329,6 +332,82 @@
   });
   el.lh.addEventListener('change', function () {
     commit({ typo: { lineHeight: +el.lh.value / 10 } });
+  });
+
+  /* Bug-report snapshot for pasting into a GitHub issue. The page is reported
+   * as origin only: paths and queries often carry private ids or tokens. */
+  function safeOrigin(url) {
+    try {
+      return new URL(url).origin;
+    } catch (e) {
+      return host || '(internal page)';
+    }
+  }
+
+  function bugReportText(st) {
+    var rep = (st && st.report) || lastReport;
+    var cfg = eff && eff.cfg;
+    return [
+      'Persian Web Mixer — bug report',
+      'Extension: ' + chrome.runtime.getManifest().version,
+      'Page: ' + (tab && tab.url ? safeOrigin(tab.url) : safeOrigin('')),
+      'Profile: ' + (eff ? eff.profile.id + ' (' + eff.profile.label + ')' : '?'),
+      'Active: ' + (eff ? String(eff.active) : '?') + ' (' + (eff ? eff.reason : '?') + ')',
+      'Mode: ' + (cfg ? cfg.mode : '?') + ' / threshold ' + (cfg ? cfg.threshold : '?'),
+      'Font: ' + (cfg ? cfg.font.source + '/' + cfg.font.builtin + ' @' + cfg.font.scale + '%' : '?'),
+      'Report: ' +
+        (rep
+          ? 'live=' + rep.live + ' roots=' + rep.roots + ' passes=' + rep.passes + ' ms=' + rep.ms
+          : 'none (content script not running on this tab)'),
+      'Browser: ' + navigator.userAgent
+    ].join('\n');
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var okCopy = false;
+    try {
+      okCopy = document.execCommand('copy');
+    } catch (e) {}
+    ta.remove();
+    return okCopy;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard
+        .writeText(text)
+        .then(function () {
+          return true;
+        })
+        .catch(function () {
+          return fallbackCopy(text);
+        });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  el.bugReport.addEventListener('click', function () {
+    tell({ type: 'pwm:get-state' }).then(function (st) {
+      if (st && st.report) lastReport = st.report;
+      var text = bugReportText(st);
+      copyText(text).then(function (okCopy) {
+        if (okCopy) {
+          warn('گزارش باگ کپی شد؛ در صفحه‌ی گزارش بچسبانید.');
+        } else {
+          console.log(text);
+          warn('کپی نشد؛ متن گزارش در کنسول مرورگر چاپ شد.');
+        }
+        setTimeout(function () {
+          warn('');
+        }, 5000);
+      });
+    });
   });
 
   el.rescan.addEventListener('click', function () {

@@ -67,9 +67,13 @@ async function syncHookScripts() {
     for (const [host, ov] of Object.entries(s.sites || {})) {
       if (!ov || ov.pierce !== true) continue;
       const h = Sites.normalizeHost(host);
-      if (!h || !/^[a-z0-9.-]+$/.test(h)) continue; // الگوی نامعتبر
-      if (Sites.isDeniedHost(h) || staticallyHooked(h)) continue;
-      wanted.set(hookIdFor(h), h);
+      if (!h) continue;
+      // A "*.example.com" pierce rule registers for the base domain; the match
+      // list built below already covers the base host plus its subdomains.
+      const base = h.startsWith('*.') ? h.slice(2) : h;
+      if (!/^[a-z0-9.-]+$/.test(base)) continue; // الگوی نامعتبر
+      if (Sites.isDeniedHost(base) || staticallyHooked(base)) continue;
+      wanted.set(hookIdFor(base), base);
     }
   }
 

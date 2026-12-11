@@ -389,6 +389,15 @@ async function testSettings() {
   eq('کلید اصلی بر همه اولویت دارد', St.effective(St.sanitize({ enabled: false, sites: { 'chatgpt.com': { enabled: true } } }), 'chatgpt.com').active, false);
   eq('بازنویسی حالت هر سایت', St.effective(St.sanitize({ mode: 'smart', sites: { 'x.com': { mode: 'force' } } }), 'x.com').cfg.mode, 'force');
 
+  // wildcard site rules: "*.example.com" covers subdomains, exact keys win
+  eq('wildcard روی زیردامنه اثر می‌کند', St.effective(St.sanitize({ sites: { '*.example.com': { enabled: false } } }), 'chat.example.com').active, false);
+  eq('wildcard روی دامنه‌ی پایه اثر نمی‌کند', St.effective(St.sanitize({ sites: { '*.example.com': { enabled: false } } }), 'example.com').active, true);
+  eq('قاعده‌ی دقیق بر wildcard مقدم است', St.effective(St.sanitize({ sites: { '*.example.com': { enabled: false }, 'chat.example.com': { enabled: true } } }), 'chat.example.com').active, true);
+  eq('wildcard چندسطحی: طولانی‌ترین پایه اول', St.effective(St.sanitize({ sites: { '*.b.example.com': { mode: 'force' }, '*.example.com': { mode: 'auto' } } }), 'a.b.example.com').cfg.mode, 'force');
+  eq('wildcard عمیق‌تر از یک سطح هم می‌گیرد', St.effective(St.sanitize({ sites: { '*.example.com': { mode: 'force' } } }), 'a.b.example.com').cfg.mode, 'force');
+  ok('wildcard نامعتبر *.com در sanitize حذف می‌شود', !St.sanitize({ sites: { '*.com': { enabled: false } } }).sites['*.com']);
+  ok('wildcard معتبر در sanitize نگه داشته می‌شود', !!St.sanitize({ sites: { '*.example.com': { enabled: false } } }).sites['*.example.com']);
+
   section('css — تولید استایل');
   const Css = w.PWM.Css;
   const css = Css.build(St.sanitize({}), w.PWM.Sites.resolve('chatgpt.com'));

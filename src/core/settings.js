@@ -262,6 +262,12 @@
         if (!Object.prototype.hasOwnProperty.call(s.sites, host)) continue;
         var h = String(host).toLowerCase().replace(/:\d+$/, '').replace(/^www\./, '');
         if (!h || h.length > 120) continue;
+        // A "*.example.com" wildcard key is allowed; its base needs at least two
+        // labels so "*.com" cannot silently become a global rule. Any other "*"
+        // in a key is malformed and dropped.
+        if (h.indexOf('*.') === 0) {
+          if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h.slice(2))) continue;
+        } else if (h.indexOf('*') >= 0) continue;
         var ov = sanitizeSiteOverride(s.sites[host]);
         if (ov) clean[h] = ov;
       }
@@ -473,6 +479,23 @@
     };
   }
 
+  /**
+   * Find the effective site override for a host: an exact "chat.example.com"
+   * key wins; otherwise the longest matching "*.suffix" wildcard (so
+   * "*.example.com" covers chat.example.com and a.b.example.com, but not
+   * example.com itself).
+   */
+  function findSiteOverride(sites, h) {
+    if (!isObj(sites) || !h) return null;
+    if (sites[h]) return sites[h];
+    var parts = h.split('.');
+    for (var i = 1; i < parts.length - 1; i++) {
+      var ov = sites['*.' + parts.slice(i).join('.')];
+      if (ov) return ov;
+    }
+    return null;
+  }
+
   /* ------------------------------------------------------ effective config */
   /**
    * ترکیب تنظیمات سراسری با بازنویسی سایت و تصمیم «فعال یا نه».
@@ -482,7 +505,7 @@
     var s = sanitize(settings);
     var profile = PWM.Sites ? PWM.Sites.resolve(host) : { id: 'generic', kind: 'web', known: false, anchors: [], guards: [], inputs: [] };
     var h = PWM.Sites ? PWM.Sites.normalizeHost(host) : String(host || '').toLowerCase();
-    var override = (s.sites && (s.sites[h] || null)) || null;
+    var override = findSiteOverride(s.sites, h);
     var cfg = override ? sanitize(deepMerge(s, override)) : s;
 
     /* سلکتورهای دلخواه کاربر روی پروفایل سایت سوار می‌شوند.

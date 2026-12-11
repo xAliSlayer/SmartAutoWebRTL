@@ -191,7 +191,7 @@
   <section class="pane" data-pane="sites" hidden>
     <div class="card">
       <h2>تنظیمات اختصاصی سایت‌ها</h2>
-      <p class="desc">هر دامنه‌ای که به‌صورت دستی روشن یا خاموش کرده باشید اینجا فهرست می‌شود.</p>
+      <p class="desc">هر دامنه‌ای که به‌صورت دستی روشن یا خاموش کرده باشید اینجا فهرست می‌شود. برای اعمال یک قاعده روی همه‌ی زیردامنه‌های یک دامنه، پیشوند <code dir="ltr">*.example.com</code> را بنویسید؛ قاعده‌ی دقیق همیشه بر wildcard مقدم است.</p>
       <div class="row-inline">
         <input type="text" id="site-input" placeholder="example.com" dir="ltr" />
         <button class="btn" id="site-add-on">افزودن (روشن)</button>
@@ -320,7 +320,7 @@
       <ul class="bullets">
         <li>هیچ داده‌ای از صفحات شما خوانده، ذخیره یا ارسال نمی‌شود.</li>
         <li>هیچ درخواست شبکه‌ای انجام نمی‌شود؛ فونت‌ها همراه خود افزونه هستند.</li>
-        <li>تنها ذخیره‌سازی، تنظیمات شما در <code>storage.local</code> مرورگر است.</li>
+        <li>تنها ذخیره‌سازی، تنظیمات شما در <code>storage.sync</code> مرورگر است تا بین دستگاه‌ها همگام شود؛ فقط فونت آپلودی (حجیم‌تر از سهمیه‌ی sync) در <code>storage.local</code> می‌ماند.</li>
         <li>هیچ هدر امنیتی سایت (CSP) دست‌کاری نمی‌شود.</li>
       </ul>
     </div>

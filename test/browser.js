@@ -587,6 +587,18 @@ const setRange = (pg, sel, val) => pg.evaluate(([s, v]) => {
     eq('حالت انتخاب‌شده درست نشان داده می‌شود', popState.selected, 'smart');
     ok('عرض پاپ‌آپ معقول است', popState.width > 250 && popState.width < 420, String(popState.width));
     eq('پاپ‌آپ بدون خطای جاوااسکریپت', popErrs.length, 0, popErrs.join(' | '));
+    const scaleRange = await pop.evaluate(() => {
+      const s = document.getElementById('scale');
+      return s.min + '-' + s.max;
+    });
+    eq('بازه‌ی اسلایدر اندازه در پاپ‌آپ ۷۰ تا ۱۶۰ است', scaleRange, '70-160');
+    await pop.click('#bug-report');
+    await sleep(700);
+    const bugMsg = await pop.evaluate(() => {
+      const a = document.getElementById('alert');
+      return a.hidden ? '' : a.textContent;
+    });
+    ok('دکمه‌ی گزارش باگ پیام وضعیت نشان می‌دهد', bugMsg.indexOf('کپی شد') >= 0 || bugMsg.indexOf('کنسول') >= 0, bugMsg);
     eq('صفحه‌ی تنظیمات بدون خطای جاوااسکریپت', optErrs.length, 0, optErrs.join(' | '));
 
     /* --------------------------------------------- زبانه‌های صفحه‌ی تنظیمات */
