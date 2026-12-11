@@ -461,6 +461,10 @@ textarea { unicode-bidi: plaintext; text-align: start; line-height: 1.9; }
   font-size: 14.5px;
   line-height: 2;
   min-height: 40px;
+  /* Keep the user's typed line/paragraph breaks: the default white-space
+     collapses "\n\n" into a single space and merges paragraphs. */
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
 }
 
 .samples { display: flex; flex-direction: column; gap: 6px; }
