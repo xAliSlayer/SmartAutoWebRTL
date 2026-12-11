@@ -10,7 +10,7 @@
     "pack": "node tools/pack.js"
   },
   "devDependencies": {
-    "jsdom": "26.1.0",
+    "jsdom": "31.0.1",
     "puppeteer-core": "26.0.0"
   }
 }
